@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Under Pressure</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b1f3a" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div>
+        <h1>Under Pressure</h1>
+        <p>Blood pressure, pulse & symptom tracker</p>
+      </div>
+      <button id="lockBtn" class="ghost">Privacy</button>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="record">Record</button>
+      <button class="tab" data-tab="history">History</button>
+      <button class="tab" data-tab="graphs">Graphs</button>
+      <button class="tab" data-tab="export">PDF</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+
+    <main>
+      <section id="record" class="panel active">
+        <div class="card timer-card">
+          <h2>Rest Timer</h2>
+          <div id="timerDisplay">05:00</div>
+          <div class="timer-buttons">
+            <button data-mins="2">2 min</button>
+            <button data-mins="5" class="selected">5 min</button>
+            <button data-mins="7">7 min</button>
+            <button data-mins="10">10 min</button>
+          </div>
+          <button id="startTimer" class="primary">Start timer</button>
+          <p class="hint">Rest quietly, feet flat, arm supported at heart level before taking a reading.</p>
+        </div>
+
+        <form id="bpForm" class="card">
+          <h2>New Reading</h2>
+          <div class="grid-3">
+            <label>Systolic
+              <input type="number" id="sys" required placeholder="e.g. 144" min="60" max="260">
+            </label>
+            <label>Diastolic
+              <input type="number" id="dia" required placeholder="e.g. 91" min="30" max="160">
+            </label>
+            <label>Pulse
+              <input type="number" id="pulse" placeholder="bpm" min="30" max="220">
+            </label>
+          </div>
+
+          <label class="checkbox">
+            <input type="checkbox" id="standingToggle">
+            Record standing BP
+          </label>
+
+          <div id="standingFields" class="hidden soft-box">
+            <h3>Standing Reading</h3>
+            <div class="grid-3">
+              <label>Standing systolic
+                <input type="number" id="standSys" placeholder="e.g. 130" min="60" max="260">
+              </label>
+              <label>Standing diastolic
+                <input type="number" id="standDia" placeholder="e.g. 84" min="30" max="160">
+              </label>
+              <label>Standing pulse
+                <input type="number" id="standPulse" placeholder="bpm" min="30" max="220">
+              </label>
+            </div>
+            <label>Standing time
+              <select id="standingTime">
+                <option value="1 minute">1 minute</option>
+                <option value="3 minutes">3 minutes</option>
+                <option value="Custom">Custom / noted below</option>
+              </select>
+            </label>
+          </div>
+
+          <details class="symptoms">
+            <summary>Optional symptoms & context</summary>
+            <div class="symptom-grid">
+              <label>Headache pain 0–10
+                <input type="range" id="headache" min="0" max="10" value="0">
+                <span id="headacheVal">0</span>
+              </label>
+              <label><input type="checkbox" value="Dizziness" class="symptom"> Dizziness</label>
+              <label><input type="checkbox" value="Nausea" class="symptom"> Nausea</label>
+              <label><input type="checkbox" value="Palpitations" class="symptom"> Palpitations</label>
+              <label><input type="checkbox" value="Blurred vision" class="symptom"> Blurred vision</label>
+              <label><input type="checkbox" value="Chest pain" class="symptom redsym"> Chest pain</label>
+              <label><input type="checkbox" value="Breathlessness" class="symptom redsym"> Breathlessness</label>
+              <label><input type="checkbox" value="Neck stiffness" class="symptom"> Neck stiffness</label>
+              <label><input type="checkbox" value="Weakness/numbness" class="symptom redsym"> Weakness/numbness</label>
+              <label><input type="checkbox" value="Confusion" class="symptom redsym"> Confusion</label>
+              <label><input type="checkbox" value="Anxiety/agitation" class="symptom"> Anxiety/agitation</label>
+              <label><input type="checkbox" value="Poor sleep" class="symptom"> Poor sleep</label>
+              <label><input type="checkbox" value="Recent caffeine" class="symptom"> Recent caffeine</label>
+              <label><input type="checkbox" value="Recent exercise" class="symptom"> Recent exercise</label>
+              <label><input type="checkbox" value="Phenelzine/MAOI concern" class="symptom"> Phenelzine/MAOI concern</label>
+              <label><input type="checkbox" value="Possible tyramine food/drink" class="symptom"> Possible tyramine food/drink</label>
+            </div>
+            <label>Medication / notes
+              <textarea id="notes" placeholder="e.g. phenelzine 15mg, quetiapine 50mg at 1am, headache improved with paracetamol"></textarea>
+            </label>
+          </details>
+
+          <button class="primary" type="submit">Save reading</button>
+        </form>
+
+        <div id="alertBox" class="alert-card hidden"></div>
+      </section>
+
+      <section id="history" class="panel">
+        <div class="card">
+          <div class="row">
+            <h2>Readings</h2>
+            <select id="historyRange">
+              <option value="day">Today</option>
+              <option value="week">Last 7 days</option>
+              <option value="month">Last 30 days</option>
+              <option value="year">Last 12 months</option>
+              <option value="all">All</option>
+            </select>
+          </div>
+          <div id="summaryCards" class="summary-grid"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date/time</th><th>BP</th><th>Pulse</th><th>Standing</th><th>Flag</th><th>Symptoms</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="readingsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="graphs" class="panel">
+        <div class="card">
+          <h2>Graphs</h2>
+          <div class="graph-controls">
+            <select id="graphRange">
+              <option value="day">Today</option>
+              <option value="week">Last 7 days</option>
+              <option value="month">Last 30 days</option>
+              <option value="year">Last 12 months</option>
+              <option value="all">All</option>
+            </select>
+            <select id="graphType">
+              <option value="line">Line graph</option>
+              <option value="bar">Bar chart</option>
+              <option value="scatter">Scatter plot</option>
+              <option value="pulse">Pulse graph</option>
+              <option value="standing">Standing vs seated</option>
+            </select>
+          </div>
+          <canvas id="chart" width="900" height="430"></canvas>
+          <p class="hint">Red dots/lines mark higher-risk readings. Use PDF export for sharing with GP or clinic.</p>
+        </div>
+      </section>
+
+      <section id="export" class="panel">
+        <div class="card">
+          <h2>Export PDF</h2>
+          <label>Report range
+            <select id="pdfRange">
+              <option value="day">Today</option>
+              <option value="week">Last 7 days</option>
+              <option value="month">Last 30 days</option>
+              <option value="year">Last 12 months</option>
+              <option value="all">All readings</option>
+            </select>
+          </label>
+          <label>Your name, optional
+            <input type="text" id="reportName" placeholder="Lee Clark">
+          </label>
+          <button id="makePdf" class="primary">Create printable PDF report</button>
+          <p class="hint">This opens a print-ready report. On iPhone, use Share / Save to Files / Email after printing to PDF.</p>
+        </div>
+      </section>
+
+      <section id="settings" class="panel">
+        <div class="card">
+          <h2>Settings & Data</h2>
+          <label>App passcode, optional
+            <input type="password" id="passcode" placeholder="Leave blank for no passcode">
+          </label>
+          <button id="savePasscode">Save passcode</button>
+          <button id="exportJson">Export backup file</button>
+          <label class="fileBtn">Import backup file
+            <input type="file" id="importJson" accept="application/json">
+          </label>
+          <button id="clearData" class="danger">Delete all readings</button>
+          <div class="medical-note">
+            <h3>Safety note</h3>
+            <p>This app helps track readings and symptoms. It does not diagnose, replace NHS 111/999, your GP, or your mood clinic. Very high BP or worrying symptoms should be treated as urgent.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
